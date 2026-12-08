@@ -9,6 +9,7 @@ import org.springframework.http.*;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.Instant;
@@ -36,29 +37,47 @@ public class FiksService {
         http = new RestTemplate(requests);
     }
 
-    private String endpoint(String suffix) {
-        UUID.fromString(config.getKontoId());
-        return config.getServiceUrl().replaceAll("/+$", "") + "/v3/kontoer/" + config.getKontoId() + "/forsendelser" + suffix;
+    private String baseUrl() {
+        return config.getServiceUrl().replaceAll("/+$", "");
     }
 
-    private HttpHeaders headers(MediaType type) {
+    private String endpoint(String suffix) {
+        UUID.fromString(config.getKontoId());
+        return baseUrl() + "/v3/kontoer/" + config.getKontoId() + "/forsendelser" + suffix;
+    }
+
+    private HttpHeaders integrationHeaders() {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(tokens.getAccessToken());
         headers.set("IntegrasjonId", Objects.requireNonNull(config.getIntegrasjonId()));
         headers.set("IntegrasjonPassord", Objects.requireNonNull(config.getIntegrasjonPassord()));
-        headers.setContentType(type);
         headers.setAccept(List.of(MediaType.APPLICATION_JSON));
         return headers;
     }
 
+    private HttpHeaders headers(MediaType type) {
+        HttpHeaders headers = integrationHeaders();
+        headers.setContentType(type);
+        return headers;
+    }
+
     public Boolean healthy() {
-        if (!config.isEnabled()) return false;
         try {
-            return statuses(Collections.emptyList()) != null;
+            var response = http.exchange(baseUrl() + "/v2/forsendelsestyper", HttpMethod.GET,
+                    new HttpEntity<>(integrationHeaders()), JsonNode.class);
+            JsonNode body = response.getBody();
+            if (response.getStatusCode() == HttpStatus.OK && body != null && body.path("forsendelsestyper").isArray()) {
+                log.info("SvarUt health check GET /v2/forsendelsestyper succeeded: HTTP 200");
+                return true;
+            }
+            log.warn("SvarUt health check GET /v2/forsendelsestyper returned an unexpected response: HTTP {}",
+                    response.getStatusCodeValue());
+        } catch (RestClientResponseException e) {
+            log.warn("SvarUt health check GET /v2/forsendelsestyper failed: HTTP {}", e.getRawStatusCode());
         } catch (RuntimeException e) {
-            log.warn("SvarUt health check failed ({})", e.getClass().getSimpleName());
-            return false;
+            log.warn("SvarUt health check GET /v2/forsendelsestyper failed ({})", e.getClass().getSimpleName());
         }
+        return false;
     }
 
     private JsonNode statuses(List<String> ids) {

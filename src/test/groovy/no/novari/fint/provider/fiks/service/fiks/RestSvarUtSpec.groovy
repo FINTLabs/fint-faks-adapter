@@ -33,6 +33,31 @@ class RestSvarUtSpec extends Specification {
                 data: Base64.encoder.encodeToString('document'.bytes))
     }
 
+    def 'health checks forsendelsestyper with Maskinporten even when sending is disabled'() {
+        given:
+        config.enabled = false
+        config.kontoId = null
+        server.expect(requestTo(config.serviceUrl + '/v2/forsendelsestyper'))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header('Authorization', 'Bearer token'))
+                .andExpect(header('IntegrasjonId', 'integration'))
+                .andExpect(header('IntegrasjonPassord', 'secret'))
+                .andRespond(withStatus(status).contentType(MediaType.APPLICATION_JSON).body(body))
+
+        when:
+        def healthy = service.healthy()
+
+        then:
+        healthy == expected
+        server.verify()
+
+        where:
+        status                  | body                      | expected
+        HttpStatus.OK           | '{"forsendelsestyper":[]}' | true
+        HttpStatus.OK           | '{}'                      | false
+        HttpStatus.UNAUTHORIZED | '{}'                      | false
+    }
+
     def 'sends multipart with auth and persists unconfirmed state before sending'() {
         given:
         def id = UUID.randomUUID().toString()

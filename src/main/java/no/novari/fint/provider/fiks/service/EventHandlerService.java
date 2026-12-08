@@ -96,7 +96,8 @@ public class EventHandlerService {
     }
 
     private boolean healthCheck() {
-        return handlers.stream().allMatch(Handler::health) && fiksService.healthy();
+        boolean handlersHealthy = handlers.stream().allMatch(Handler::health);
+        return fiksService.healthy() && handlersHealthy;
     }
 
     @PostConstruct
