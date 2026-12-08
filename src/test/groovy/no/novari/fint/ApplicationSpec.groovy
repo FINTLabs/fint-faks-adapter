@@ -8,9 +8,10 @@ import no.novari.fint.provider.fiks.service.handlers.UpdateSakHandler
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.mock.mockito.MockBean
 import org.springframework.boot.test.web.client.TestRestTemplate
+import org.springframework.http.HttpStatus
 import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.bean.override.mockito.MockitoBean
 import spock.lang.Specification
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = [
@@ -24,7 +25,7 @@ import spock.lang.Specification
 @AutoConfigureObservability
 @ActiveProfiles('test')
 class ApplicationSpec extends Specification {
-    @MockBean
+    @MockitoBean
     SseInitializer sseInitializer
 
     @Autowired
@@ -72,7 +73,7 @@ class ApplicationSpec extends Specification {
     def 'Application starts with REST and FINT OAuth and exposes existing monitoring paths'() {
         expect:
         http.getForEntity('/health', Map).body.status == 'UP'
-        http.getForEntity('/prometheus', String).statusCodeValue == 200
-        http.getForEntity('/metrics', Map).statusCodeValue == 200
+        http.getForEntity('/prometheus', String).statusCode == HttpStatus.OK
+        http.getForEntity('/metrics', Map).statusCode == HttpStatus.OK
     }
 }

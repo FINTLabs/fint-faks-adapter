@@ -48,7 +48,7 @@ public class EventHandlerService {
     @Qualifier("responseHandler")
     private Executor executor;
 
-    public void handleEvent(String component, Event event) {
+    public void handleEvent(String component, Event<?> event) {
         if (event.isHealthCheck()) {
             postHealthCheckResponse(component, event);
         } else {
@@ -81,7 +81,7 @@ public class EventHandlerService {
         }
     }
 
-    public void postHealthCheckResponse(String component, Event event) {
+    public void postHealthCheckResponse(String component, Event<?> event) {
         Event<Health> healthCheckEvent = new Event<>(event);
         healthCheckEvent.setStatus(Status.TEMP_UPSTREAM_QUEUE);
 

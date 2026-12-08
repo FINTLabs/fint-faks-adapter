@@ -1,3 +1,6 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
 plugins {
     id 'java'
     id 'groovy'
@@ -12,14 +15,29 @@ java {
     }
 }
 
-// Match the HttpComponents versions used by maskinporten-client.
-ext['httpclient5.version'] = '5.6.3'
-ext['httpcore5.version'] = '5.4.3'
-
-// shortcut: Uses MongoDB wire version 6. Restore Boot's defaults once all servers support wire version 8.
-ext['spring-data-bom.version'] = '2024.0.13'
 dependencyManagement {
+    imports {
+        mavenBom(SpringBootPlugin.BOM_COORDINATES) {
+            // Security updates beyond the final Spring Boot 3.5 OSS dependency set.
+            bomProperty 'httpclient5.version', '5.6.5'
+            bomProperty 'httpcore5.version', '5.4.4'
+            bomProperty 'tomcat.version', '10.1.62'
+            bomProperty 'netty.version', '4.2.22.Final'
+            bomProperty 'reactor-bom.version', '2025.0.9'
+            bomProperty 'jackson-bom.version', '2.21.9'
+            bomProperty 'commons-lang3.version', '3.22.0'
+            bomProperty 'commons-codec.version', '1.23.0'
+            bomProperty 'logback.version', '1.6.8'
+            bomProperty 'log4j2.version', '2.26.1'
+            bomProperty 'json-smart.version', '2.6.1'
+
+            // shortcut: Uses MongoDB wire version 6. Restore Boot's defaults once all servers support wire version 8.
+            bomProperty 'spring-data-bom.version', '2024.0.13'
+        }
+    }
+
     dependencies {
+        dependency 'org.ow2.asm:asm:9.11.1'
         dependencySet(group: 'org.mongodb', version: '5.1.4') {
             entry 'mongodb-driver-sync'
             entry 'mongodb-driver-core'
@@ -42,7 +60,7 @@ repositories {
     mavenCentral()
     mavenLocal()
     maven {
-        url "https://repo.fintlabs.no/releases"
+        url = uri('https://repo.fintlabs.no/releases')
     }
 }
 
@@ -81,9 +99,9 @@ dependencies {
     runtimeOnly('org.hibernate.validator:hibernate-validator:6.2.6.Final') {
         exclude group: 'jakarta.validation', module: 'jakarta.validation-api'
     }
-    runtimeOnly 'org.glassfish:javax.el:3.0.1-b12'
+    runtimeOnly 'org.glassfish:jakarta.el:3.0.4'
 
-    implementation('com.azure:azure-storage-blob:12.20.2')
+    implementation('com.azure:azure-storage-blob:12.37.2')
 
     implementation('com.fasterxml.jackson.core:jackson-annotations')
     implementation('com.fasterxml.jackson.core:jackson-core')
@@ -100,20 +118,21 @@ dependencies {
     implementation 'org.apache.commons:commons-text:1.15.0'
 }
 
-task copyExternalDependencies(type: Copy) {
+def copyExternalDependencies = tasks.register('copyExternalDependencies', Sync) {
     from configurations.runtimeClasspath
-    into "$buildDir/deps/external"
+    into layout.buildDirectory.dir('deps/external')
     exclude '**/fint-*.jar'
 }
 
-task copyFintDependencies(type: Copy) {
+def copyFintDependencies = tasks.register('copyFintDependencies', Sync) {
     from configurations.runtimeClasspath
-    into "$buildDir/deps/fint"
+    into layout.buildDirectory.dir('deps/fint')
     include '**/fint-*.jar'
 }
 
-build.dependsOn(copyExternalDependencies)
-build.dependsOn(copyFintDependencies)
+tasks.named('build') {
+    dependsOn copyExternalDependencies, copyFintDependencies
+}
 
 jar {
     manifest {
@@ -126,8 +145,6 @@ jar {
         )
     }
 }
-
-import org.apache.tools.ant.filters.ReplaceTokens
 
 afterEvaluate {
     configure(processResources) {
