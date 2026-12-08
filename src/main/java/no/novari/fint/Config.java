@@ -3,15 +3,17 @@ package no.novari.fint;
 import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.util.ISO8601DateFormat;
-import no.fint.oauth.OAuthTokenProps;
+import no.fint.oauth.TokenInstance;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
 
+import javax.validation.Validation;
+import javax.validation.ValidatorFactory;
+import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -24,12 +26,24 @@ public class Config {
                         .maxStringLength(Integer.MAX_VALUE).build());
     }
 
-    @ConditionalOnProperty(name = OAuthTokenProps.ENABLE_OAUTH,
-            matchIfMissing = true, havingValue = "false")
-
     @Bean
-    public RestTemplate restTemplate(RestTemplateBuilder builder) {
-        return builder.build();
+    public RestTemplate restTemplate(RestTemplateBuilder builder, Optional<TokenInstance> oauth) {
+        RestTemplate client = builder.build();
+        oauth.ifPresent(tokens -> client.getInterceptors().add((request, body, execution) -> {
+            synchronized (tokens) {
+                if (tokens.isNull() || tokens.hasExpired()) {
+                    tokens.refreshToken();
+                }
+                request.getHeaders().setBearerAuth(tokens.getAccessToken());
+            }
+            return execution.execute(request, body);
+        }));
+        return client;
+    }
+
+    @Bean(destroyMethod = "close")
+    public ValidatorFactory fintModelValidatorFactory() {
+        return Validation.buildDefaultValidatorFactory();
     }
 
     @Bean

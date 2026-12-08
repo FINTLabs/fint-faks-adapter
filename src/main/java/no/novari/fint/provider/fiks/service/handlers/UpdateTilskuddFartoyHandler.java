@@ -85,7 +85,7 @@ public class UpdateTilskuddFartoyHandler implements Handler {
 
         log.trace("Complete document for update: {}", tilskuddFartoyResource);
 
-        final List<Problem> problems = validationService.getProblems(tilskuddFartoyResource.getJournalpost());
+        final List<Problem> problems = validationService.getJournalpostProblems(tilskuddFartoyResource.getJournalpost());
         if (!problems.isEmpty()) {
             response.setResponseStatus(ResponseStatus.REJECTED);
             response.setMessage("Payload fails validation!");

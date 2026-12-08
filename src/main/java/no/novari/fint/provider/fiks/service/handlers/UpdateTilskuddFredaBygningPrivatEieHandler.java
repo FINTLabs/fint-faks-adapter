@@ -85,7 +85,7 @@ public class UpdateTilskuddFredaBygningPrivatEieHandler implements Handler {
 
         log.trace("Complete document for update: {}", tilskuddFredaBygningPrivatEieResource);
 
-        final List<Problem> problems = validationService.getProblems(tilskuddFredaBygningPrivatEieResource.getJournalpost());
+        final List<Problem> problems = validationService.getJournalpostProblems(tilskuddFredaBygningPrivatEieResource.getJournalpost());
         if (!problems.isEmpty()) {
             response.setResponseStatus(ResponseStatus.REJECTED);
             response.setMessage("Payload fails validation!");

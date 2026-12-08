@@ -85,7 +85,7 @@ public class UpdateSoknadDrosjeloyveHandler implements Handler {
 
         log.trace("Complete document for update: {}", soknadDrosjeloyveResource);
 
-        final List<Problem> problems = validationService.getProblems(soknadDrosjeloyveResource.getJournalpost());
+        final List<Problem> problems = validationService.getJournalpostProblems(soknadDrosjeloyveResource.getJournalpost());
         if (!problems.isEmpty()) {
             response.setResponseStatus(ResponseStatus.REJECTED);
             response.setMessage("Payload fails validation!");

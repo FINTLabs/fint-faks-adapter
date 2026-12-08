@@ -89,7 +89,7 @@ public class UpdateDispensasjonAutomatiskFredaKulturminneHandler implements Hand
 
         log.trace("Complete document for update: {}", dispensasjonAutomatiskFredaKulturminneResource);
 
-        final List<Problem> problems = validationService.getProblems(dispensasjonAutomatiskFredaKulturminneResource.getJournalpost());
+        final List<Problem> problems = validationService.getJournalpostProblems(dispensasjonAutomatiskFredaKulturminneResource.getJournalpost());
         if (!problems.isEmpty()) {
             response.setResponseStatus(ResponseStatus.REJECTED);
             response.setMessage("Payload fails validation!");
