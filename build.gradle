@@ -92,7 +92,7 @@ dependencies {
 
     implementation('org.springframework.boot:spring-boot-starter-actuator')
     implementation('io.micrometer:micrometer-registry-prometheus')
-    implementation('org.springframework.boot:spring-boot-starter-hateoas')
+    implementation('org.springframework.boot:spring-boot-starter-web')
     implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
 
@@ -158,10 +158,6 @@ afterEvaluate {
 
 bootJar.enabled = false
 jar.archiveClassifier = ''
-
-bootRun {
-    systemProperties System.properties
-}
 
 test {
     useJUnitPlatform()
