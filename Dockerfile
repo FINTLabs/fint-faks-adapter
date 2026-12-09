@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libcurl4 \
 COPY . .
 RUN ./gradlew --no-daemon build
 
-FROM eclipse-temurin:25-jre-jammy
+FROM gcr.io/distroless/java25-debian13:nonroot
 
 ENV JAVA_TOOL_OPTIONS="-XX:+ExitOnOutOfMemoryError"
 
