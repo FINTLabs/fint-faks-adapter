@@ -1,12 +1,15 @@
-FROM eclipse-temurin:17-jdk-jammy AS builder
+FROM eclipse-temurin:25-jdk-jammy AS builder
 
 WORKDIR /home/gradle
 
 USER root
+# Embedded MongoDB requires libcurl to run the tests in this build stage.
+RUN apt-get update && apt-get install -y --no-install-recommends libcurl4 \
+    && rm -rf /var/lib/apt/lists/*
 COPY . .
 RUN ./gradlew --no-daemon build
 
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 
 ENV JAVA_TOOL_OPTIONS="-XX:+ExitOnOutOfMemoryError"
 

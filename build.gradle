@@ -11,7 +11,7 @@ plugins {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -30,6 +30,9 @@ dependencyManagement {
             bomProperty 'logback.version', '1.6.8'
             bomProperty 'log4j2.version', '2.26.1'
             bomProperty 'json-smart.version', '2.6.1'
+            bomProperty 'micrometer.version', '1.16.9'
+            bomProperty 'prometheus-client.version', '1.4.3'
+            bomProperty 'kotlin.version', '2.4.20'
 
             // shortcut: Uses MongoDB wire version 6. Restore Boot's defaults once all servers support wire version 8.
             bomProperty 'spring-data-bom.version', '2024.0.13'
@@ -81,7 +84,6 @@ dependencies {
     implementation 'no.novari:fint-model-resource:1.0.1'
     implementation('no.fint:fint-event-model:3.0.2')
     implementation('no.fint:fint-relation-model:1.1.6')
-    implementation('no.fint:fint-spring-secrets:0.2.2')
     implementation('no.fintlabs:fint-sse:3.0.0')
 
     implementation('no.novari:fint-arkiv-case-defaults:5.0.0')
