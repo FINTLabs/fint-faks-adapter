@@ -23,7 +23,7 @@ public class SvarUtConfiguration {
             receiveTimeout = 120000,
             errorLimit = 5;
 
-    private boolean enabled = false;
+    private boolean enabled = true;
     private Maskinporten maskinporten = new Maskinporten();
 
     @Data

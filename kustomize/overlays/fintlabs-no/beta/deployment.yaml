@@ -30,7 +30,6 @@ spec:
             - { name: fint.adapter.reject-unknown-events, value: 'false' }
 
             - { name: fint.fiks.svarut.service-url, value: "https://test.svarut.ks.no/api" }
-            - { name: fint.fiks.svarut.enabled, value: "true" }
 
             - { name: fint.internal-files.type, value: 'BLOB' }
 
