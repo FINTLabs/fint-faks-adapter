@@ -84,7 +84,7 @@ public class UpdateSakHandler implements Handler {
 
         log.trace("Complete document for update: {}", sakResource);
 
-        final List<Problem> problems = validationService.getProblems(sakResource.getJournalpost());
+        final List<Problem> problems = validationService.getJournalpostProblems(sakResource.getJournalpost());
         if (!problems.isEmpty()) {
             response.setResponseStatus(ResponseStatus.REJECTED);
             response.setMessage("Payload fails validation!");

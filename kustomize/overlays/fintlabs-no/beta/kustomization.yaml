@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: fintlabs-no
+
+resources:
+  - ../../../base
+  - onepassword.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/instance: adapter-arkiv-faks_fintlabs-no
+      fintlabs.no/org-id: fintlabs.no
+    includeSelectors: true
+
+patches:
+
+  - target:
+      kind: Deployment
+      name: adapter-arkiv-faks
+    path: deployment.yaml

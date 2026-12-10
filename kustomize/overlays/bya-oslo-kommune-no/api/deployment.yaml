@@ -23,9 +23,6 @@ spec:
                 -Xmx3G -verbose:gc
                 -XX:+ExitOnOutOfMemoryError
                 -Dfile.encoding=UTF-8
-            - { name: springfox.title, value: "SvarUt (Faks) Adapter for Byantikvaren Oslo kommune" }
-            - { name: security.basic.enabled, value: "false" }
-
             - { name: fint.adapter.organizations, value: bya.oslo.kommune.no }
             - { name: fint.adapter.reject-unknown-events, value: 'false' }
 
@@ -47,3 +44,8 @@ spec:
             - { name: fint.adapter.endpoints.providers.kodeverk, value: http://provider-arkiv-kodeverk.default:8080/arkiv/kodeverk/provider }
             - { name: fint.adapter.endpoints.providers.noark, value: http://provider-arkiv-noark.default:8080/arkiv/noark/provider }
             - { name: fint.adapter.endpoints.providers.kulturminne, value: http://provider-arkiv-kulturminnevern.default:8080/arkiv/kulturminnevern/provider }
+
+            - { name: fint.fiks.svarut.service-url, value: https://svarut.ks.no/api }
+            - { name: fint.fiks.svarut.maskinporten.audience, value: https://maskinporten.no/ }
+
+            - { name: logging.level.no.fint, value: trace }

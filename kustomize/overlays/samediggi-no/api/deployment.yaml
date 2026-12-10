@@ -22,8 +22,6 @@ spec:
                 -Xmx12G -verbose:gc
                 -XX:+ExitOnOutOfMemoryError
                 -Dfile.encoding=UTF-8
-            - {name: springfox.title, value: "SvarUt (Faks) Adapter for Samediggi / Sametinget"}
-            - {name: security.basic.enabled, value: "false"}
             - {name: fint.adapter.reject-unknown-events, value: 'false'}
 
             - {name: fint.case.defaults.tilskuddfartoy.title.cases, value: 'Tilskudd - ${kallesignal} - ${fartoyNavn} - ${kulturminneId} - ${soknadsnummer.identifikatorverdi} - ${tittel}' }
@@ -45,4 +43,7 @@ spec:
             - { name: fint.adapter.endpoints.providers.noark, value: http://provider-arkiv-noark.default:8080/arkiv/noark/provider }
             - { name: fint.adapter.endpoints.providers.kulturminne, value: http://provider-arkiv-kulturminnevern.default:8080/arkiv/kulturminnevern/provider }
 
-            - {name: logging.level.no.fint, value: info}
+            - { name: fint.fiks.svarut.service-url, value: https://svarut.ks.no/api }
+            - { name: fint.fiks.svarut.maskinporten.audience, value: https://maskinporten.no/ }
+
+            - { name: logging.level.no.fint, value: trace }
