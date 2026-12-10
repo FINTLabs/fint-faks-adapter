@@ -2,6 +2,8 @@ package no.novari.fint.provider.fiks.service.fiks
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.nimbusds.jose.crypto.RSASSAVerifier
+import com.nimbusds.jwt.SignedJWT
+import com.sun.net.httpserver.HttpServer
 import no.novari.fint.provider.fiks.SvarUtConfiguration
 import no.novari.fint.provider.fiks.model.*
 import no.novari.fint.provider.fiks.state.FaxShipmentState
@@ -13,6 +15,7 @@ import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.web.client.RestTemplate
 import spock.lang.Specification
 
+import java.security.KeyPairGenerator
 import java.security.interfaces.RSAPublicKey
 
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*
@@ -114,13 +117,13 @@ class RestSvarUtSpec extends Specification {
     }
     def 'Maskinporten service signs with PEM key and caches token without certificate'() {
         given:
-        def calls = 0
+        def requestPaths = []
         def assertions = []
         def httpServer = HttpServer.create(new InetSocketAddress('127.0.0.1', 0), 0)
         def encode = { String value -> Base64.urlEncoder.withoutPadding().encodeToString(value.bytes) }
         def token = encode('{"alg":"RS256"}') + '.' + encode('{"exp":' + (System.currentTimeMillis().intdiv(1000) + 300) + '}') + '.AA'
         httpServer.createContext('/token') { exchange ->
-            calls++
+            requestPaths << exchange.requestURI.rawPath
             def form = exchange.requestBody.getText('UTF-8')
             def assertion = form.split('&').find { it.startsWith('assertion=') }.substring('assertion='.length())
             assertions << SignedJWT.parse(URLDecoder.decode(assertion, 'UTF-8'))
@@ -134,22 +137,25 @@ class RestSvarUtSpec extends Specification {
         def pair = generator.generateKeyPair()
         config.maskinporten.clientId = 'client'
         config.maskinporten.keyId = 'test-key'
-        config.maskinporten.audience = 'http://127.0.0.1:' + httpServer.address.port
+        config.maskinporten.audience = 'http://127.0.0.1:' + httpServer.address.port + trailingSlash
         config.maskinporten.privateKey = '-----BEGIN PRIVATE KEY-----\n' +
                 Base64.mimeEncoder.encodeToString(pair.private.encoded) + '\n-----END PRIVATE KEY-----'
         def client = new MaskinportenTokenService(config)
         expect:
         client.getAccessToken() == token
         client.getAccessToken() == token
-        calls == 1
+        requestPaths == ['/token']
         assertions[0].header.keyID == 'test-key'
         assertions[0].header.X509CertChain == null
         assertions[0].JWTClaimsSet.issuer == 'client'
+        assertions[0].JWTClaimsSet.audience == [config.maskinporten.audience]
         assertions[0].JWTClaimsSet.getStringClaim('scope') == 'ks:fiks'
         assertions[0].verify(new RSASSAVerifier((RSAPublicKey) pair.public))
         !config.toString().contains('BEGIN PRIVATE KEY')
         cleanup:
         httpServer?.stop(0)
+        where:
+        trailingSlash << ['', '/']
     }
 
     def 'invalid recipient is rejected before sending and stops after the retry limit'() {

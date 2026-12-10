@@ -8,6 +8,7 @@ import java.security.KeyFactory;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
 import org.springframework.util.Assert;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 public class MaskinportenTokenService {
@@ -37,7 +38,9 @@ public class MaskinportenTokenService {
                 client = Maskinportenklient.builder()
                         .withPrivateKey(privateKey)
                         .withProperties(MaskinportenklientProperties.builder()
-                                .audience(config.getAudience()).tokenEndpoint(config.getAudience() + "/token")
+                                .audience(config.getAudience())
+                                .tokenEndpoint(UriComponentsBuilder.fromUriString(config.getAudience())
+                                        .pathSegment("token").build().toUriString())
                                 .issuer(config.getClientId()).numberOfSecondsLeftBeforeExpire(30).build())
                         .usingAsymmetricKey(config.getKeyId())
                         .build();
