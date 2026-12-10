@@ -19,7 +19,6 @@ spec:
             - secretRef:
                 name: faks-adapter-onepassword
           env:
-            - {name: springfox.title, value: "SvarUt (Faks) Adapter for Oslo kommune bymiljøetaten"}
             - {name: fint.adapter.organizations, value: bym.oslo.kommune.no}
             - {name: fint.adapter.reject-unknown-events, value: 'false'}
 
