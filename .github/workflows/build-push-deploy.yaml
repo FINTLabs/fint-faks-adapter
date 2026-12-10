@@ -38,12 +38,12 @@ jobs:
     strategy:
       matrix:
         org:
-          - bya-oslo-kommune-no
-          - bym-oslo-kommune-no
+          #- bya-oslo-kommune-no
+          #- bym-oslo-kommune-no
           - samediggi-no
     with:
       tags: ${{ needs.build-push.outputs.tags }}
       environment: api
       org: ${{ matrix.org }}
-      deploy-every-branch: false
+      deploy-every-branch: true
     secrets: inherit

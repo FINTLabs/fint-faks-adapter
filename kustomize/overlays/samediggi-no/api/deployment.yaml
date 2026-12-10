@@ -45,4 +45,4 @@ spec:
             - { name: fint.adapter.endpoints.providers.noark, value: http://provider-arkiv-noark.default:8080/arkiv/noark/provider }
             - { name: fint.adapter.endpoints.providers.kulturminne, value: http://provider-arkiv-kulturminnevern.default:8080/arkiv/kulturminnevern/provider }
 
-            - {name: logging.level.no.fint, value: info}
+            - { name: logging.level.no.fint, value: trace }
