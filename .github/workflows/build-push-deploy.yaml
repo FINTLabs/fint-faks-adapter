@@ -39,7 +39,7 @@ jobs:
       matrix:
         org:
           - bya-oslo-kommune-no
-          #- bym-oslo-kommune-no
+          - bym-oslo-kommune-no
           - samediggi-no
     with:
       tags: ${{ needs.build-push.outputs.tags }}
