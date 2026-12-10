@@ -24,15 +24,16 @@ spring:
 
 management:
   endpoints:
-    enabled-by-default: false
+    access:
+      default: none
     web:
       base-path: /
       exposure:
         include: health,prometheus,metrics
   endpoint:
     health:
-      enabled: true
+      access: read-only
     prometheus:
-      enabled: true
+      access: read-only
     metrics:
-      enabled: true
+      access: read-only
