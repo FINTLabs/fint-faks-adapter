@@ -33,7 +33,7 @@ jobs:
     secrets: inherit
 
   prod:
-    needs: [ build-push,beta ]
+    needs: [ build-push, beta ]
     uses: fintlabs/shared-workflows/.github/workflows/kustomize-deploy.yaml@804ab03dfb548902117bf4152e6ae276d9eb0615 # v0
     strategy:
       matrix:
@@ -45,5 +45,5 @@ jobs:
       tags: ${{ needs.build-push.outputs.tags }}
       environment: api
       org: ${{ matrix.org }}
-      deploy-every-branch: true
+      deploy-every-branch: false
     secrets: inherit
