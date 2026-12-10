@@ -1,6 +1,7 @@
 package no.novari.fint.provider.fiks.service.fiks
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.nimbusds.jose.crypto.RSASSAVerifier
 import no.novari.fint.provider.fiks.SvarUtConfiguration
 import no.novari.fint.provider.fiks.model.*
 import no.novari.fint.provider.fiks.state.FaxShipmentState
@@ -11,6 +12,9 @@ import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.web.client.RestTemplate
 import spock.lang.Specification
+
+import java.security.interfaces.RSAPublicKey
+
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*
 
@@ -86,7 +90,7 @@ class RestSvarUtSpec extends Specification {
 
     def 'uncertain send is not automatically retried'() {
         given:
-        server.expect(anything()).andRespond { throw new java.net.SocketTimeoutException('timeout') }
+        server.expect(anything()).andRespond { throw new SocketTimeoutException('timeout') }
         when:
         service.fax(fax)
         service.fax(fax)
@@ -112,26 +116,25 @@ class RestSvarUtSpec extends Specification {
         given:
         def calls = 0
         def assertions = []
-        def httpServer = com.sun.net.httpserver.HttpServer.create(new InetSocketAddress('127.0.0.1', 0), 0)
+        def httpServer = HttpServer.create(new InetSocketAddress('127.0.0.1', 0), 0)
         def encode = { String value -> Base64.urlEncoder.withoutPadding().encodeToString(value.bytes) }
         def token = encode('{"alg":"RS256"}') + '.' + encode('{"exp":' + (System.currentTimeMillis().intdiv(1000) + 300) + '}') + '.AA'
         httpServer.createContext('/token') { exchange ->
             calls++
             def form = exchange.requestBody.getText('UTF-8')
             def assertion = form.split('&').find { it.startsWith('assertion=') }.substring('assertion='.length())
-            assertions << com.nimbusds.jwt.SignedJWT.parse(java.net.URLDecoder.decode(assertion, 'UTF-8'))
+            assertions << SignedJWT.parse(URLDecoder.decode(assertion, 'UTF-8'))
             def response = ('{"access_token":"' + token + '","expires_in":300}').bytes
             exchange.sendResponseHeaders(200, response.length)
             exchange.responseBody.withCloseable { it.write(response) }
         }
         httpServer.start()
-        def generator = java.security.KeyPairGenerator.getInstance('RSA')
+        def generator = KeyPairGenerator.getInstance('RSA')
         generator.initialize(2048)
         def pair = generator.generateKeyPair()
         config.maskinporten.clientId = 'client'
         config.maskinporten.keyId = 'test-key'
-        config.maskinporten.audience = 'test'
-        config.maskinporten.tokenEndpoint = 'http://127.0.0.1:' + httpServer.address.port + '/token'
+        config.maskinporten.audience = 'http://127.0.0.1:' + httpServer.address.port
         config.maskinporten.privateKey = '-----BEGIN PRIVATE KEY-----\n' +
                 Base64.mimeEncoder.encodeToString(pair.private.encoded) + '\n-----END PRIVATE KEY-----'
         def client = new MaskinportenTokenService(config)
@@ -143,7 +146,7 @@ class RestSvarUtSpec extends Specification {
         assertions[0].header.X509CertChain == null
         assertions[0].JWTClaimsSet.issuer == 'client'
         assertions[0].JWTClaimsSet.getStringClaim('scope') == 'ks:fiks'
-        assertions[0].verify(new com.nimbusds.jose.crypto.RSASSAVerifier((java.security.interfaces.RSAPublicKey) pair.public))
+        assertions[0].verify(new RSASSAVerifier((RSAPublicKey) pair.public))
         !config.toString().contains('BEGIN PRIVATE KEY')
         cleanup:
         httpServer?.stop(0)

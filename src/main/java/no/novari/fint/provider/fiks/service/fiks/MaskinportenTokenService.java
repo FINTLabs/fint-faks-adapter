@@ -37,7 +37,7 @@ public class MaskinportenTokenService {
                 client = Maskinportenklient.builder()
                         .withPrivateKey(privateKey)
                         .withProperties(MaskinportenklientProperties.builder()
-                                .audience(config.getAudience()).tokenEndpoint(config.getTokenEndpoint())
+                                .audience(config.getAudience()).tokenEndpoint(config.getAudience() + "/token")
                                 .issuer(config.getClientId()).numberOfSecondsLeftBeforeExpire(30).build())
                         .usingAsymmetricKey(config.getKeyId())
                         .build();

@@ -29,7 +29,6 @@ public class SvarUtConfiguration {
     @Data
     public static class Maskinporten {
         private String audience = "https://test.maskinporten.no/";
-        private String tokenEndpoint = "https://test.maskinporten.no/token";
         private String clientId;
         private String keyId;
         @ToString.Exclude
