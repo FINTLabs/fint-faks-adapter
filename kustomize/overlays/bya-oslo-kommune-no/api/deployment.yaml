@@ -48,4 +48,4 @@ spec:
             - { name: fint.fiks.svarut.service-url, value: https://svarut.ks.no/api }
             - { name: fint.fiks.svarut.maskinporten.audience, value: https://maskinporten.no/ }
 
-            - { name: logging.level.no.fint, value: trace }
+            - { name: logging.level.no.fint, value: info }
