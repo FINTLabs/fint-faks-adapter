@@ -40,7 +40,7 @@ dependencyManagement {
 
     dependencies {
         dependency 'org.ow2.asm:asm:9.11.1'
-        dependencySet(group: 'org.mongodb', version: '5.1.4') {
+        dependencySet(group: 'org.mongodb', version: '5.17.0') {
             entry 'mongodb-driver-sync'
             entry 'mongodb-driver-core'
             entry 'bson'
